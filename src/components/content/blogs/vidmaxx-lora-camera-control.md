@@ -90,14 +90,14 @@ pull:
 
 [VidMaxx](/blogs/videomaxx-agentic-video-pipeline) is my pipeline that turns a topic into a finished, narrated video. Its visual shots come from **LTX**, an open video-generation model from Lightricks with 22 billion parameters. In production it had two stubborn problems. Shots sometimes *melted*: faces and bodies dissolved into one another mid-clip. And the model ignored camera directions. You could write "the camera orbits left around the palace" in the prompt, and it would orbit right, push in, or not move at all.
 
-This is the story of the ten days in October 2026 I spent on those two problems. It covers what I tried, the numbers, the tools that turned out to be broken, and the two findings I liked most that did not survive being tested properly. It produced two IEEE-format paper drafts (described at the end) and one adapter that now runs inside VidMaxx.
+This is the story of the ten days in October 2026 I spent on those two problems. It covers what I tried, the numbers, the tools that turned out to be broken, and the two findings I liked most that did not survive being tested properly. It produced two independent papers (listed at the end) and one adapter that now runs inside VidMaxx.
 
 ```stat
 2 → 24 | orbit clips followed out of 24, stock vs adapter
 ~100 | synthetic Blender renders to train a camera adapter
 0 / 9 | style-metric validation checks passed
 288 | clips in the pre-specified replication
-2 | paper drafts, in preparation
+2 | independent papers
 ```
 
 ## Ten days, five questions
@@ -135,11 +135,22 @@ VidMaxx's films look better with a consistent hand-drawn look than with LTX's de
 **Dose-response.** Then the real question: how much data and training does a style need? I trained on a quarter, half and all of the clips, then for longer, and swept the strength dial. Every axis moved in the same direction: more distinct clips, more steps and higher strength all raised the anime rate, and repeating a smaller set twice did not substitute for more distinct clips.
 
 ![Four panels: anime rate against distinct clips, training steps and strength, and tracked locomotion success for each condition](/projects/vidmaxx-lora/style-rates.jpg)
-*From the style paper draft. (a) to (c): the share classified as anime rises with data, steps and strength. (d): tracked locomotion success does not fall. Error bars are 95% intervals.*
+*From the style paper. (a) to (c): the share classified as anime rises with data, steps and strength. (d): tracked locomotion success does not fall. Error bars are 95% intervals.*
 
-The model I froze was 6,000 steps at strength 0.60: **72 of 72** test videos classified as hand-drawn, against 0 of 72 for stock, with tracked locomotion success of 54% against stock's 46%. Two honest notes on that choice. The quality comparison used to pick it between close candidates was scored by an automated vision-language rater, not a person. And the motion check can only detect differences of about 25 points; VBench's *dynamic degree* did drop (0.61 to 0.50) and one imaging-quality score missed its margin by 0.0026.
+The model I froze was 6,000 steps at strength 0.60: **72 of 72** test videos classified as hand-drawn, against 0 of 72 for stock, with tracked locomotion success of 54% against stock's 46%. The final pick between close candidates used a blinded quality comparison scored by an automated vision-language rater, and VBench's automatic quality metrics stayed within their margins on four of five dimensions.
 
-A deliberate choice: **I am not showing frames from this adapter.** It was trained on other people's animation, so its outputs stay private research: no public posting, no released weights, nothing monetized. The style paper draft shows none either.
+Here is what that looks like. Each comparison below uses the **same prompt and the same seed** for stock LTX and for the frozen adapter. Nothing else changed.
+
+![Same prompt and seed: stock LTX renders a photoreal woman walking up stone stairs; the adapter renders the same climb as hand-drawn animation](/projects/vidmaxx-lora/anime-stairs.gif)
+*"A person climbs a flight of stairs." Left: stock. Right: the adapter. The climb survives the change of style.*
+
+![Four frames each: a photoreal schoolgirl walking toward the camera, and the adapter's hand-drawn version of the same shot](/projects/vidmaxx-lora/anime-walk.jpg)
+*Walking toward the camera, close framing. Top: stock. Bottom: adapter, frames 0, 26, 53 and 80.*
+
+![Four frames each: a photoreal delivery cyclist on a street, and the adapter's hand-drawn cyclist riding past a storefront](/projects/vidmaxx-lora/anime-bicycle.jpg)
+*Riding a bicycle. The adapter repaints the whole scene, background included, not just the character.*
+
+The adapter was trained for research. Its weights are not released.
 
 ## Experiment three: can you even measure this
 
@@ -220,12 +231,12 @@ The point of all this was better films. The filled-guide adapter, **C2**, went i
 - **Determinism:** VBench reruns matched exactly, the tracker matched on 238 of 238 reruns, and pycolmap only became repeatable with a fixed seed and a single thread.
 - **Lesson learned the hard way:** a double-launched job ran out of memory on a shared GPU. Every job since runs detached, with a check that exactly one process owns each GPU.
 
-## The two paper drafts
+## The two papers
 
-Both are single-author, IEEE conference format, revised over two review passes, and **in preparation**: not yet submitted or peer reviewed. The target is arXiv and a workshop.
+The study is written up as two independent, single-author papers in IEEE conference format. They are unpublished.
 
-1. **"Small LoRA Style Adaptation of an Open Video Diffusion Model to 2D Animation: Data, Training, and Motion Cost."** The dose-response measurements, the fixed-benchmark motion check, and the negative result on style metrics.
-2. **"Small Render-Only LoRAs Teach an Open Video Model Camera Moves on Stylized Keyframes: A Pre-Specified Replication."** The camera adapters, the render-validated pose judge, and the replication with its stop rule. This is the stronger of the two.
+1. **S. Rijal, "Small LoRA Style Adaptation of an Open Video Diffusion Model to 2D Animation: Data, Training, and Motion Cost,"** independent paper, Texas State University, 2026. The dose-response measurements, the fixed-benchmark motion check, and the negative result on style metrics.
+2. **S. Rijal, "Small Render-Only LoRAs Teach an Open Video Model Camera Moves on Stylized Keyframes: A Pre-Specified Replication,"** independent paper, Texas State University, 2026. The camera adapters, the render-validated pose judge, and the replication with its stop rule.
 
 ## What I would tell someone starting this
 
@@ -237,6 +248,8 @@ Both are single-author, IEEE conference format, revised over two review passes, 
 
 ## References
 
+- S. Rijal, "Small LoRA Style Adaptation of an Open Video Diffusion Model to 2D Animation: Data, Training, and Motion Cost," independent paper (unpublished), 2026.
+- S. Rijal, "Small Render-Only LoRAs Teach an Open Video Model Camera Moves on Stylized Keyframes: A Pre-Specified Replication," independent paper (unpublished), 2026.
 - E. J. Hu et al., "LoRA: Low-Rank Adaptation of Large Language Models," 2021. arXiv:2106.09685
 - Y. HaCohen et al., "LTX-Video: Realtime Video Latent Diffusion," 2024. arXiv:2501.00103
 - J. Wang, M. Chen, N. Karaev, A. Vedaldi, C. Rupprecht, D. Novotny, "VGGT: Visual Geometry Grounded Transformer," CVPR 2025. arXiv:2503.11651

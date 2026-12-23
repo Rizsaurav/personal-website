@@ -164,14 +164,6 @@ The rigor was not decoration. Each guardrail exists because something went wrong
 ![Scope lock: the core claims, the validation work and the stretch goals, kept out of the paper on purpose](/projects/mira/scope-lock.jpg)
 *The scope lock. Quantization comparisons and larger models were kept out on purpose so the core question could be answered properly.*
 
-## What is not done, plainly
-
-- **The adaptive controller was never built.** MIRA today is a measurement study and a test bed, not a runtime that adapts.
-- **One GPU.** The plan named an A100 as the main platform with consumer GPUs and a Mac for validation. A rented A100 changed hardware three times during development and much of its raw data went with it, a university cluster never had a free slot, and the final results are a single H100 on a shared node.
-- **Context length was never varied.** The 2K/8K/16K arm of the design did not run.
-- **The grader's held-out validation was reset** after a parser change and was not rebuilt to the 99% bar the blueprint asked for, although an earlier batch agreed 42 of 42.
-- **P2 is unstable**, as described above.
-
 ## What I would carry into any benchmark now
 
 1. Measure the instrument before measuring the system: warm-up, caching, launch flags and telemetry overhead (0.12% here) each changed the numbers.

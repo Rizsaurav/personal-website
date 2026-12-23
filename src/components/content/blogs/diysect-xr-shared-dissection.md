@@ -148,13 +148,6 @@ Every one of these features follows the same pattern, which the team adopted aft
 
 The team's full run on the final day passed **296 of 296 EditMode tests and 128 of 129 PlayMode tests**; the one failure was a flaky held-pose test we traced to a teleport path and fixed.
 
-## What is honest to say about it
-
-- It is an educational prototype. The anatomy is simplified, and nothing here is a medical tool or evidence that students learn better.
-- The screenshots on this page are Unity editor renders, not headset captures. The student app ran on a Quest 3 and a phone joined a room over Relay; the professor app on a headset and two headsets in one room were not tested before the deadline.
-- Mixed-reality table alignment and passthrough come largely from Unity's template and AR Foundation, not custom code.
-- Shared-anatomy tools exist already. What we built is an asymmetric version: different devices with different powers over one body.
-
 ## Stack
 
 Unity 6 (URP), C#, OpenXR, XR Interaction Toolkit, AR Foundation, Netcode for GameObjects, Unity Lobby, Relay and Authentication, Vivox voice, Meta Quest 3 (Android, IL2CPP, Vulkan), Android phones, Z-Anatomy models processed in Blender with Python, glTFast.

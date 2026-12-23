@@ -119,10 +119,6 @@ const gpuNotes = [
     at: 5.3,
     text: "Occupancy: how many warps an SM keeps in flight to hide memory latency.",
   },
-  {
-    at: 6.9,
-    text: "I took a 27B model in FP8 from under 25 to about 200 tokens a second on an H100.",
-  },
   { at: 8.4, text: "Every token starts here." },
 ];
 const rigNotes = [
@@ -921,8 +917,9 @@ export function ComputeJourney() {
             const el = one(".gpu-note");
             if (el.dataset.i === String(phase)) return;
             el.dataset.i = String(phase);
-            one(".gpu-note b").textContent = gpuNotes[phase].text;
-            el.classList.toggle("is-on", !!gpuNotes[phase].text);
+            const note = gpuNotes[Math.min(phase, gpuNotes.length - 1)];
+            one(".gpu-note b").textContent = note.text;
+            el.classList.toggle("is-on", !!note.text);
           },
         },
       });

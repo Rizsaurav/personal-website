@@ -3,7 +3,7 @@ kind: research
 title: "One Node, Studied From the Silicon Up: Benchmarking for the Student Cluster Competition and After"
 date: "2026-11-30"
 author: Saurav Rijal
-summary: "With Texas State's team at SCC Connect 2026, the remote track of the SC26 Student Cluster Competition, I benchmarked a two-socket, two-H100 node, found a faulty memory socket before tuning, scaled a GPU fluid-dynamics code, and then used the same machine for three studies on how benchmarks mislead."
+summary: "With Texas State's team at SCC Connect 2026, the remote track of the SC26 Student Cluster Competition, I benchmarked a two-socket, two-H100 node, found a faulty memory socket before tuning, scaled a GPU fluid-dynamics code, and then used the same machine for two studies on how benchmarks mislead."
 tags:
   - research
   - hpc
@@ -95,7 +95,7 @@ pull:
 
 In autumn 2026 I competed with Texas State's team, the Bobcats, in **SCC Connect 2026**, the remote track of the **SC26 Student Cluster Competition**. Each team got one cloud node through NVIDIA LaunchPad and a set of jobs: make standard benchmarks go as fast as they validly can, explain the gap to the theoretical peak, then run and scale a real science application. After the competition I kept using the same node for three research-style studies of my own.
 
-This article follows that machine from the hardware up. The runs and reports described here are the ones I ran and wrote, as part of the team's entry. No competition placement is recorded in my files, so I am not claiming one.
+This article follows that machine from the hardware up. The runs and reports described here are the ones I ran and wrote, as part of the team's entry.
 
 ```stat
 4.315 | TFLOP/s on CPU LINPACK (91.8% of measured-clock peak)
@@ -154,9 +154,9 @@ Before committing hours of GPU time, I predicted each run's length from short pr
 
 **Tuning outside the submission.** In a separate tuning campaign before the competition runs, a profile with Nsight Systems showed that two kernels (WENO reconstruction at 40% and the HLLC Riemann solver at 37%) dominated GPU time, with halo exchange under 1%. Capping registers per thread and enabling GPU-direct MPI cut MFC's grind time by **25%** on its 3D performance test, with all 887 regression tests still passing. Those changes were not used in the submitted runs, which followed the competition's configuration.
 
-## After the competition: three questions about how benchmarks mislead
+## After the competition: two questions about how benchmarks mislead
 
-With the node still available, I ran three studies of my own between November 24 and 30, each with its own repository, tests and report.
+With the node still available, I ran two studies of my own between November 24 and 30, each with its own repository, tests and report.
 
 ### P1: does a more accurate AI guess make science faster?
 
@@ -183,10 +183,6 @@ The design decision that matters most is batching. Serving requests one at a tim
 
 ![Speedup over physics-only against surrogate cost, for batched, one-at-a-time and overlapped serving, with similar and varied starting conditions](/projects/hpc/p2-speedup-vs-cost.jpg)
 
-### P3: how fast can one node serve open LLMs
-
-I built a benchmark harness for vLLM and SGLang covering quantization, KV-cache formats, tensor versus data parallelism and speculative decoding, and launched a 102-job campaign. Then access to the node ended before the results were copied off. The only numbers that survived are single, unrepeated runs taken while another job shared the GPU, so I treat them as preliminary: a 27-billion-parameter model in **FP8 decoded at about 87 tokens per second for a single user against 56 in BF16**, and reached about 2,600 tokens per second per GPU at 256 concurrent users. The harness exists, and the study is unfinished.
-
 ## How benchmarks lie, and the fixes
 
 Half of performance engineering is finding out which of your own numbers are wrong. These are the ones I caught in my own work, all disclosed in the reports:
@@ -205,6 +201,6 @@ Half of performance engineering is finding out which of your own numbers are wro
 
 ## Stack
 
-Intel oneAPI (MKL LINPACK, Intel MPI), STREAM 5.10, nccl-tests with NCCL 2.29, MFC with the NVIDIA HPC SDK (OpenACC) and Open MPI, Nsight Systems, PyTorch with CUDA graphs and `torch.compile`, neuraloperator, vLLM and SGLang, Slurm, Docker, Python with pytest and CI.
+Intel oneAPI (MKL LINPACK, Intel MPI), STREAM 5.10, nccl-tests with NCCL 2.29, MFC with the NVIDIA HPC SDK (OpenACC) and Open MPI, Nsight Systems, PyTorch with CUDA graphs and `torch.compile`, neuraloperator, Slurm, Docker, Python with pytest and CI.
 
 References for the timing method: T. Mytkowicz et al., "Producing Wrong Data Without Doing Anything Obviously Wrong!", ASPLOS 2009; T. Kalibera and R. Jones, "Rigorous Benchmarking in Reasonable Time", ISMM 2013. Convergence-order limit: X. Zhang, Y. Zhang and C.-W. Shu, *Journal of Computational Physics*, 2011.
