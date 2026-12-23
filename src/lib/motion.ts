@@ -1,6 +1,5 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Lenis from "lenis";
 
 gsap.registerPlugin(ScrollTrigger);
 // mobile browser toolbars resize the viewport while scrolling; don't rebuild every pin for that
@@ -28,38 +27,13 @@ export const IMMERSIVE_QUERY =
 export const COMPACT_MOTION_QUERY =
   "(max-width: 1023px) and (prefers-reduced-motion: no-preference), (max-height: 619px) and (prefers-reduced-motion: no-preference)";
 
-let lenis: Lenis | null = null;
-/** Keep one shared Lenis/GSAP clock; release it on route changes or reduced motion. */
+/**
+ * Scrolling is native. A JavaScript smooth-scroll layer moved every scroll frame onto the main
+ * thread, so any busy frame became a stutter; native scrolling runs on the compositor and stays
+ * smooth even when a scene is building. Kept as a function so callers do not change.
+ */
 export function startSmoothScroll() {
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let instance: Lenis | null = null;
-  const tick = (t: number) => instance?.raf(t * 1000);
-  const stop = () => {
-    gsap.ticker.remove(tick);
-    if (lenis === instance) lenis = null;
-    instance?.destroy();
-    instance = null;
-  };
-  const configure = () => {
-    stop();
-    if (reduced.matches || document.documentElement.classList.contains("lite"))
-      return;
-    instance = new Lenis({
-      lerp: 0.12,
-      wheelMultiplier: 1,
-      anchors: { offset: -64 },
-    });
-    lenis = instance;
-    instance.on("scroll", ScrollTrigger.update);
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
-  };
-  configure();
-  reduced.addEventListener("change", configure);
-  return () => {
-    reduced.removeEventListener("change", configure);
-    stop();
-  };
+  return () => {};
 }
 
 /** Hide distant decorations and release their explicit promotion hints; reclamation is browser-managed. */
@@ -81,9 +55,8 @@ export function gate(el: Element) {
 }
 
 export function scrollToY(y: number) {
-  if (lenis) {
-    lenis.scrollTo(y, { duration: 1.1 });
-  } else window.scrollTo({ top: y });
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top: y, behavior: reduced ? "auto" : "smooth" });
 }
 
 const darkStages = new Set<string>();

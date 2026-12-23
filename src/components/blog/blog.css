@@ -131,9 +131,7 @@ html:not(.dark) body:has(.bl) {
   position: fixed;
   inset: 0 0 auto 0;
   z-index: 80;
-  background: color-mix(in srgb, var(--bl-bg) 90%, transparent);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  background: color-mix(in srgb, var(--bl-bg) 97%, transparent);
   border-bottom: 1px solid var(--bl-rule);
 }
 .bl-chrome-in {
@@ -565,9 +563,7 @@ html:not(.dark) body:has(.bl) {
   top: 56px;
   z-index: 40;
   margin: 0 -24px 24px;
-  background: color-mix(in srgb, var(--bl-bg) 94%, transparent);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--bl-bg) 98%, transparent);
   border-bottom: 1px solid var(--bl-rule);
 }
 .bl-toc-toggle {

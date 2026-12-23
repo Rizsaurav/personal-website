@@ -1,4 +1,4 @@
-/* Chapter rail: desktop only, blends against whatever it sits on (dark machine or light page). */
+/* Chapter rail: desktop only. Ink colour on the page, white while a dark stage is showing. */
 .cr {
   display: none;
 }
@@ -11,8 +11,7 @@
     top: 24vh;
     height: 52vh;
     width: 22px;
-    color: #fff;
-    mix-blend-mode: difference;
+    color: hsl(var(--text-primary));
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.5s ease;
@@ -27,7 +26,7 @@
     top: 0;
     bottom: 0;
     width: 1px;
-    background: rgb(255 255 255 / 0.28);
+    background: color-mix(in srgb, currentColor 28%, transparent);
   }
   .cr-fill {
     position: absolute;
@@ -45,7 +44,7 @@
     background: currentColor;
     top: calc(var(--p, 0) * 100%);
     translate: 0 -50%;
-    box-shadow: 0 0 0 4px rgb(255 255 255 / 0.18);
+    box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 18%, transparent);
   }
   .cr-node {
     all: unset;
@@ -134,9 +133,8 @@ html[data-dir="up"] .m-bay::before {
   content: "◀◀ ";
   opacity: 0.7;
 }
-html.lite .cr {
-  mix-blend-mode: normal;
-  color: hsl(var(--text-primary));
+html[data-stage="dark"] .cr {
+  color: #fff;
 }
 @media (prefers-reduced-motion: reduce) {
   html[data-dir="up"] .cr-fill::after {
@@ -156,11 +154,11 @@ html.lite .cr {
     grid-template: 1fr 1fr / 1fr 1fr;
     gap: 2px;
     padding: 2px;
-    border: 1px solid rgb(255 255 255 / 0.5);
+    border: 1px solid color-mix(in srgb, currentColor 50%, transparent);
     border-radius: 3px;
   }
   .cr-chip b {
-    background: rgb(255 255 255 / 0.18);
+    background: color-mix(in srgb, currentColor 18%, transparent);
     border-radius: 1px;
     transition: background 0.3s, box-shadow 0.3s;
   }
@@ -169,7 +167,7 @@ html.lite .cr {
   html[data-bay="2"] .cr-chip b:nth-child(3),
   html[data-bay="3"] .cr-chip b:nth-child(4) {
     background: #fff;
-    box-shadow: 0 0 6px rgb(255 255 255 / 0.8);
+    box-shadow: 0 0 6px color-mix(in srgb, currentColor 80%, transparent);
   }
 }
 .cr-chip {

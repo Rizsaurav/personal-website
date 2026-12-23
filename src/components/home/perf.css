@@ -1,0 +1,52 @@
+/* Performance overrides, loaded last.
+   Measured with Chrome traces over a full homepage scroll: blend modes and filters whose values
+   change every frame forced the GPU to re-composite large areas on every frame (about 26 s of GPU
+   process work for a 17 s scroll). Everything here keeps the look and replaces those effects with
+   plain opacity and transforms, which the compositor animates without repainting. */
+
+/* Blend modes: each blended element needs its backdrop read back and composited again per frame. */
+.boot-scan,
+.boot-die i,
+.boot-chip::after {
+  mix-blend-mode: normal !important;
+}
+.is-immersive .boot-scan {
+  opacity: 0.35;
+}
+
+/* Brightness tied to a scroll variable re-ran the filter on every frame. The chip is dark, so the
+   same dimming is an opacity change over it. Grayscale stays: it is static and rasterised once. */
+.die-photo {
+  filter: grayscale(1) contrast(1.08) !important;
+  opacity: calc(0.35 + 0.65 * var(--w));
+}
+.die-q img {
+  filter: grayscale(1) contrast(1.15) !important;
+  opacity: calc(0.3 + 0.55 * var(--w));
+  transition: opacity 0.35s ease, scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.die-q:hover img,
+.die-q:focus-visible img {
+  filter: grayscale(0.2) contrast(1.05) !important;
+  opacity: 1;
+}
+
+/* Masks on large moving layers are re-applied on every frame. */
+.mf-pcb,
+.fn-lines,
+.ab-grid,
+.rs-grid {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+.is-immersive .mf-pcb {
+  opacity: 0.55;
+}
+.rs-grid {
+  opacity: 0.6;
+}
+
+/* Blur on dozens of fin elements that move with the camera. */
+.prop-fins i {
+  filter: none !important;
+}

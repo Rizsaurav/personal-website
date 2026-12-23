@@ -28,7 +28,10 @@ let visible = false,
   scroll = 0;
 const pointer = { x: -9999, y: -9999, tx: -9999, ty: -9999 };
 let timer = 0,
-  last = 0;
+  last = 0,
+  // Animate only while something is moving: scroll or pointer input keeps it awake briefly.
+  awakeUntil = 0;
+const WAKE_MS = 700;
 
 const sample = signalField();
 function draw(t: number) {
@@ -57,6 +60,10 @@ function draw(t: number) {
 function loop(t: number) {
   timer = 0;
   if (!visible || still) return;
+  if (performance.now() > awakeUntil) {
+    draw(t);
+    return;
+  }
   if (t - last >= 41) {
     last = t;
     draw(t);
@@ -86,6 +93,8 @@ self.onmessage = (e: MessageEvent<Msg>) => {
     rows = Math.ceil(h / step) + 1;
     draw(performance.now());
   } else if (m.type === "state") {
+    if (m.px !== undefined || m.scroll !== undefined)
+      awakeUntil = performance.now() + WAKE_MS;
     if (m.px !== undefined) {
       pointer.tx = m.px;
       pointer.ty = m.py ?? -9999;

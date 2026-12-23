@@ -84,9 +84,20 @@ export function DotField() {
       }
       ctx.globalAlpha = 1;
     };
+    // Animate only while something is moving; at rest the field holds its last frame.
+    let awakeUntil = 0;
+    const wake = () => {
+      awakeUntil = performance.now() + 700;
+      if (!worker && visible && !document.hidden && !still() && !raf)
+        raf = requestAnimationFrame(loop);
+    };
     const loop = (t: number) => {
       raf = 0;
       if (!visible || document.hidden || still()) return;
+      if (performance.now() > awakeUntil) {
+        draw(t);
+        return;
+      }
       if (t - last >= 41) {
         last = t;
         draw(t);
@@ -139,9 +150,10 @@ export function DotField() {
         const r = canvas.getBoundingClientRect();
         pointer.tx = e.clientX - r.left;
         pointer.ty = e.clientY - r.top;
+        wake();
       }
     };
-    const onScroll = () => worker && queue({ scroll: window.scrollY });
+    const onScroll = () => (worker ? queue({ scroll: window.scrollY }) : wake());
 
     size();
     const io = new IntersectionObserver(

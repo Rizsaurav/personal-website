@@ -18,7 +18,7 @@ export const Hero = () => {
 
           <div>
             <span className="inline-flex items-center gap-2 rounded-full bg-surface px-4 py-1.5 text-xs font-medium text-text-secondary shadow-sm">
-              <span className="w-1.5 h-1.5 rounded-full bg-text-primary animate-pulse" />
+              <span className="w-1.5 h-1.5 rounded-full bg-text-primary animate-pulse [animation-iteration-count:3]" />
               Open to forward-deployed AI roles
             </span>
 

@@ -412,3 +412,8 @@
   background: hsl(var(--text-primary));
   color: hsl(var(--background));
 }
+
+/* Native anchor jumps land below the fixed 64px header. */
+html {
+  scroll-padding-top: 64px;
+}

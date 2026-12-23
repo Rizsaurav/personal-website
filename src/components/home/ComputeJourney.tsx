@@ -21,6 +21,7 @@ import "./compute-rack.css";
 import "./gpu-journey.css";
 import "./render-polish.css";
 import "./experience-polish.css";
+import "./perf.css";
 
 const bays = [
   {
