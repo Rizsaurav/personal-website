@@ -90,6 +90,25 @@ export const projects: Project[] = [
     event: "Google interview-prep hackathon",
   },
   {
+    id: 15,
+    buildFocus:
+      "Team of four · student VR, incision and organ interaction, class awareness in the professor's headset.",
+    result:
+      "2nd place, $750, at the Immersion Studio Hackathon (Texas State).",
+    title: "DIYsect XR: Shared Dissection Across Devices",
+    description:
+      "A professor in mixed reality, a student cutting in VR and classmates on phones share one human body that the host keeps consistent. 2nd place at the Immersion Studio Hackathon.",
+    fullDescription:
+      "A collaborative human dissection for a classroom, built in Unity 6 in three days by a team of four. The professor's Quest 3 hosts the room in mixed reality; a student in a second Quest 3 performs a guided dissection; classmates orbit the same body on Android phones, tap organs, pin questions and answer quizzes. Every change goes through host-run rule tables: a grab state machine that hands back late grants, host-only release physics with four outcomes, and an incision band check. The professor sees the class inside the headset: help beacons, shared gaze, a locally rendered student view and a quiz heatmap on the organs.",
+    tech: ["Unity 6", "C#", "OpenXR", "Netcode", "Quest 3", "Android"],
+    color:
+      "bg-gradient-to-br from-accent-custom-primary/20 to-accent-custom-secondary/30",
+    featured: true,
+    codeUrl: "https://github.com/Imersive-studio/DIYsect-XR",
+    blogSlug: "diysect-xr-shared-dissection",
+    event: "Immersion Studio Hackathon · 2nd place",
+  },
+  {
     id: 1,
     buildFocus:
       "Independent build · orchestration, fact verification and resumable rendering.",

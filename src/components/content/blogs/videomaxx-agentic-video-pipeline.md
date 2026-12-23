@@ -79,3 +79,7 @@ I'd been watching the "agent" discourse and felt most demos were toys, a chatbot
 ## What I'd do next
 
 Multi-speaker dialogue scenes, better music scoring, and a web dashboard for monitoring long runs. The pipeline works; now it's about taste.
+
+## The research it led to
+
+Two production problems, shots that melted and a model that ignored camera directions, turned into ten days of controlled experiments: small LoRA adapters for the video model, measurement tools validated on synthetic renders, and a pre-specified replication. The full story, with the numbers and the findings that did not survive, is in [Teaching a Video Model to Hold a Style and Follow a Camera](/blogs/vidmaxx-lora-camera-control).

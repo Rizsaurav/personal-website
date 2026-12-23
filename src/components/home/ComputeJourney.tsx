@@ -178,7 +178,7 @@ const board = [
 const callouts = [
   "B.S. Computer Science · Texas State · Applied Math minor",
   "SWE intern at LaunchBox · agentic internal tools",
-  "Hackathon builds, shipped · BioTwin, PlayScript, AI Interviewer",
+  "Hackathon builds, shipped · DIYsect XR (2nd place), BioTwin, PlayScript",
   "Seeking forward-deployed AI roles · grad school, Fall 2027",
 ];
 
