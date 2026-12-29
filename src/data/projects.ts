@@ -92,7 +92,7 @@ export const projects: Project[] = [
   {
     id: 15,
     buildFocus:
-      "Team of four · student VR, incision and organ interaction, class awareness in the professor's headset.",
+      "Team of four · mixed reality, VR and phones sharing one host-authoritative body.",
     result:
       "2nd place, $750, at the Immersion Studio Hackathon (Texas State).",
     title: "DIYsect XR: Shared Dissection Across Devices",

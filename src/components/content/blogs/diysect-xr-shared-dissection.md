@@ -60,96 +60,88 @@ pull:
 
 DIYsect is a collaborative human dissection built for a classroom rather than for one person in a headset. A professor wears a Meta Quest 3 in mixed reality, with the body lying on a real table in the room. A student wears a second Quest 3 in VR and does the cutting with a scalpel and forceps. The rest of the class joins from their phones, orbits the same body, taps organs to identify them, pins questions, draws on the body and answers quizzes.
 
-We built it as a team of four over three days at the **Immersion Studio Hackathon at Texas State (November 6 to 9, 2026)**, and it placed **second, winning $750**.
+It was built by a team of four over three days at the **Immersion Studio Hackathon at Texas State (November 6 to 9, 2026)**, and it placed **second, winning $750**.
 
 ```stat
 2nd | Immersion Studio Hackathon, Texas State
 3 | kinds of device sharing one body
-~7.1k | lines of C# I wrote (about a quarter)
-38 | test files I wrote
+3 | days to build
+296 | EditMode tests passing
 ```
 
 ## Why a dissection needs more than one camera
 
-Anatomy labs have a seating problem. In a real dissection only the few people closest to the table can see. Everyone else watches backs. And once a teacher puts on a headset, the problem flips: the teacher can see the body perfectly and cannot see the class at all. They do not know who is lost, what anyone is looking at, or whether the student holding the scalpel is about to cut in the wrong place.
+Anatomy labs have a seating problem. In a real dissection only the few people closest to the table can see. Everyone else watches backs. And once a teacher puts on a headset, the problem flips: the teacher can see the body perfectly and cannot see the class at all, so they cannot tell who is lost, what anyone is looking at, or whether the student holding the scalpel is about to cut in the wrong place.
 
-So the idea was simple to state. Give everyone their own camera on **one shared body**, and put the class's signals back inside the professor's headset.
+DIYsect gives everyone their own camera on **one shared body**, and puts the class's signals back inside the professor's headset.
 
 ![One shared body, three kinds of device: the professor in mixed reality, the student in VR, classmates on a phone or laptop](/projects/diysect/roles.jpg)
 *The three roles. All three render the same body, each from its own viewpoint.*
 
-## The pivot on day one
+## From a web prototype to Unity
 
-The first commit was not this app. A teammate started with a web prototype: a Node server, three.js and WebSockets, a shared 3D frog that a Quest browser and phones could join from a QR code. It proved the room idea worked. It also showed us its ceiling. Browser XR on the Quest could not give us the hand interaction, the mixed-reality passthrough on a real table, or the frame budget a dissection needs.
+The first version was a web prototype: a Node server, three.js and WebSockets, with a shared 3D frog that a Quest browser and phones could join from a QR code. It proved the shared-room idea, but browser XR on the Quest could not give the hand interaction, the mixed-reality passthrough on a real table, or the frame budget a dissection needs.
 
-So we rebuilt it as a native **Unity 6** app on a **human** body, starting from Unity's Mixed Reality Multiplayer Tabletop template. The anatomy comes from Z-Anatomy (open, CC BY-SA), cut into separate organs with Blender scripts and loaded with glTFast. The lecture hall was cut down from 1.21 million triangles to about 246,000 so the whole scene stays under a 750,000-triangle budget on the headset.
+So the project was rebuilt as a native **Unity 6** app on a **human** body, starting from Unity's Mixed Reality Multiplayer Tabletop template. The anatomy comes from Z-Anatomy (open, CC BY-SA), cut into separate organs with Blender scripts and loaded with glTFast. The lecture hall was reduced from 1.21 million triangles to about 246,000 so the whole scene stays under a 750,000-triangle budget on the headset.
 
 ## One body the host keeps honest
 
-When three kinds of device share one object, the hardest question is not rendering. It is **who is allowed to change what**. If two people grab the liver at the same moment, or a phone and a headset disagree about whether a cut happened, the illusion of one shared body falls apart.
+When three kinds of device share one object, the hard question is not rendering. It is **who is allowed to change what**. If two people grab the liver at the same moment, or a phone and a headset disagree about whether a cut happened, the shared body falls apart.
 
-DIYsect is host-authoritative. The professor's headset runs the server. Every other device only *asks*. The host checks each request against a rule, writes the result into replicated state, and every device draws that state from its own camera. Connection runs through Unity's Lobby and Relay services with a six-letter room code, and Vivox carries voice.
+DIYsect is host-authoritative. The professor's headset runs the server, and every other device only *asks*. The host checks each request against a rule, writes the result into replicated state, and every device draws that state from its own camera. Devices connect through Unity's Lobby and Relay services with a six-letter room code, and Vivox carries voice.
 
-Poses are stored relative to the body, not the room. That one choice is what lets the professor's body sit on a real table in passthrough while the student's sits in a virtual lecture hall and a phone shows it floating on a dark background. Same body, three different worlds around it.
+Poses are stored relative to the body, not the room. That is what lets the professor's body sit on a real table in passthrough while the student's sits in a virtual lecture hall and a phone shows it floating on a dark background.
 
-## What I built
+## How the dissection works
 
-The team split the work into lanes. Aaditya owned networking and organ ownership, Arjun owned the professor experience and the classmate phone app, and Prajwal owned the learning layer (organ cards, guided steps, the quiz). **My lane was the student in VR: the incision, organ interaction, the classroom environment, and the class-awareness features inside the professor's headset.** By my own count, matched to the authors of merged pull requests, that is about 7,100 of 28,300 lines (roughly a quarter, or a third once Unity's template code is excluded), 27 merged pull requests and 38 test files.
+### Grabbing an organ
 
-### A grab that never fights over an organ
-
-The first real bug was a race. A student grabs an organ, the request travels to the host, and before the host answers, the student lets go. The host's "yes" arrives for a grab nobody is doing any more, and the organ ends up held by nobody, frozen in the air.
-
-I replaced the scattered boolean flags with an explicit state machine, `GrabRequest`: Idle, Requested, Granted and Abandoned. Every phase and event is one row in a table. The important row is the last one: if the answer arrives after you have already let go, the late "yes" is handed straight back. The same table now serves the organs, the scalpel, the professor's depth handle, the guide pen and the classmates' sketch tool.
+Only one person can hold an organ at a time. A grab is a request to the host, tracked by a small state machine (Idle, Requested, Granted, Abandoned). If someone lets go before the host answers, the late approval is handed straight back, so an organ is never left frozen in the air, held by nobody. The same mechanism serves the organs, the scalpel, the professor's depth handle and the classmates' drawing tool.
 
 ![Left: the grab state machine. Right: host-run release physics with four outcomes and one broadcast](/projects/diysect/grab-physics.jpg)
-*From the team's architecture deck. Each arrow on the left is one row in the rule table; the bold rows are the late-grant fix.*
+*From the team's architecture deck: the grab state machine and the release physics.*
 
-### One physics answer for everyone
+### Dropping an organ
 
-When a student drops an organ, physics engines on three devices will happily disagree about where it lands. So only the host simulates a loose organ. A pure rule, `SocketRule`, decides one of four outcomes: **Accepted** (dropped into its own place, it snaps home), **Rejected** (wrong place, sent back), **Returned** (released over the open body, eased home without a verdict), or **None** (released away from the body, it falls and rests on the table). The host announces the outcome in a single broadcast, so every device shows the same landing and the same verdict. A safety net catches anything that falls out of the world.
+Physics engines on three devices would disagree about where a dropped organ lands, so only the host simulates it. A rule picks one of four outcomes: **Accepted** (dropped into its own place, it snaps home), **Rejected** (wrong place, sent back), **Returned** (released over the open body, eased home) or **None** (released away from the body, it falls and rests on the table). The host announces the result once, so every device shows the same landing.
 
-### A cut you can actually make
+### Making the cut
 
-A midline incision in VR is harder than it sounds, because the blade is a point in 3D and the skin is a curved surface. `IncisionRule` accepts a blade point only inside a band between the straight midline and the curved skin, and the host checks every point. Progress only moves forward, and a layer-order rule keeps the dissection honest: skin first, then the rectus muscle, then the omentum, then organs.
+The blade is a point in 3D and the skin is a curved surface, so the incision rule accepts a blade point only inside a band between the straight midline and the curved skin, and the host checks every point. The dissection moves in order: skin, then the rectus muscle, then the omentum, then organs.
 
 ![The midline incision drawn on the skin before the body is opened](/projects/diysect/incision.jpg)
 
 ![The opened body: skin flaps folded back, rectus muscle, ribs and intestines](/projects/diysect/opened.jpg)
 
-While the student steers the blade, the professor can grab a depth handle and take over cutting depth. The ring around the scalpel changes to "Depth: Professor" so both people know who is in control.
+While the student steers the blade, the professor can take over cutting depth with a handle. The ring around the scalpel changes to "Depth: Professor" so both people know who is in control.
 
 ![The scalpel depth ring while the professor guides the cut](/projects/diysect/depth.jpg)
 
 ## Inside the professor's headset
 
-This is the part I am proudest of, because it is the part the original problem was really about: a teacher in a headset who cannot see the class. Four features bring the class back.
+Four features give the professor a view of the class without taking the headset off.
 
-The student-view window was the most interesting to engineer. Streaming video from one Quest to another would have cost bandwidth and latency we did not have. Instead the professor's headset renders a **second camera locally** at the student's replicated head pose. It is the student's view, reconstructed rather than transmitted, and its render rate is capped so the professor's own frame rate never pays for it.
+The student-view window does not stream video between headsets. The professor's headset renders a **second camera locally** at the student's replicated head pose, so it shows the student's view without the bandwidth or latency of streaming, and its render rate is capped so the professor's own frame rate is protected.
 
 ![The professor's student-view window answering a classmate's pinned question, with an Answered button](/projects/diysect/student-view.jpg)
 
-The phones got the same care. A classmate can tap an organ to lift it with a name chip on every device, press and hold to pin a question, or draw on the body with a finger in a violet glow tagged "CLASSMATE". Pins cluster, so five questions on the liver read as one "5" instead of a mess.
+On the phones, a classmate can tap an organ to lift it with a name label on every device, press and hold to pin a question, or draw on the body with a finger. Pins cluster, so five questions on the liver show as one "5".
 
 ![Question pins clustered on the liver, with single and answered pins nearby](/projects/diysect/pins.jpg)
 
-## Making it survive a demo
+## Built to hold up in a live demo
 
-Hackathon demos fail in boring ways, and most of my last day went into those boring ways.
-
-- **Rooms.** Joining and leaving quickly could leave a half-joined room, and a failed start could delete a newer room. I put every create, join and leave through one queue (`RoomOperationQueue`) that runs them one at a time, lets a newer request supersede an older one, and rolls back cleanly on failure.
-- **Practice mode.** If a student has no room after 14 seconds, the headset quietly starts a local host so cutting still works alone.
-- **Comfort.** A fixed 1.6 m eye height regardless of how tall you are or whether you are sitting, wider grab zones, visible rays, a hover tint with a small haptic tick, and a quit menu that asks before it quits.
-- **Builds.** Development builds threw errors inside Netcode when hosting, so role builds ship as release builds; headless batch builds failed to create render textures, so builds run with graphics. One menu command produces three role APKs (professor, student, classmate).
+- **Rooms.** Creating, joining and leaving go through one queue that runs them one at a time and rolls back cleanly on failure, so quick join-and-leave never leaves a half-joined room.
+- **Practice mode.** If a student has no room after 14 seconds, the headset starts a local host so the dissection still works alone.
+- **Comfort.** A fixed 1.6 m eye height whether you are tall, short or sitting, wide grab zones, visible rays, a hover tint with a small haptic tick, and a quit menu that confirms first.
+- **Builds.** One menu command produces three role apps: professor, student and classmate.
 
 ## One pattern for every feature
 
-Every one of these features follows the same pattern, which the team adopted after my grab refactor: an **enum** for the phases, a **pure rule table** (state plus event gives the next state), **one writer** on the host, and a **change event** the visuals listen to. Because the rules are plain C#, they are tested in Unity's EditMode with no headset attached. My rule for bugs was to prove each one with a failing test before fixing it, which is how the late-grant race got its own test file.
-
-The team's full run on the final day passed **296 of 296 EditMode tests and 128 of 129 PlayMode tests**; the one failure was a flaky held-pose test we traced to a teleport path and fixed.
+Every feature follows the same pattern: an **enum** for its phases, a **pure rule table** (state plus event gives the next state), **one writer** on the host, and a **change event** the visuals listen to. Because the rules are plain C#, they are tested in Unity's EditMode without a headset. The final run passed **296 of 296 EditMode tests and 128 of 129 PlayMode tests**.
 
 ## Stack
 
-Unity 6 (URP), C#, OpenXR, XR Interaction Toolkit, AR Foundation, Netcode for GameObjects, Unity Lobby, Relay and Authentication, Vivox voice, Meta Quest 3 (Android, IL2CPP, Vulkan), Android phones, Z-Anatomy models processed in Blender with Python, glTFast.
+Unity 6 (URP), C#, OpenXR, XR Interaction Toolkit, AR Foundation, Netcode for GameObjects, Unity Lobby, Relay and Authentication, Vivox voice, Meta Quest 3, Android phones, Z-Anatomy models processed in Blender with Python, glTFast.
 
 Code: [github.com/Imersive-studio/DIYsect-XR](https://github.com/Imersive-studio/DIYsect-XR)
